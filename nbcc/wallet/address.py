@@ -13,7 +13,7 @@ from ..util.ecdsa.util import string_to_number, number_to_string, randrange, sig
 
 import getpass
 from binascii import hexlify, unhexlify
-from ..util.pyaes.aes import AESModeOfOperationCBC as AES
+from ..util.pyaes.aes import Counter, AESModeOfOperationCTR as AES
 
 if bytes == str:      # python 2
   def _bytes(t):
@@ -24,18 +24,14 @@ def _aesEncrypt(sText, passphrase):
   if not isinstance(passphrase,bytes):
     passphrase = passphrase.encode('utf-8')
   passphrase = passphrase[:16].ljust(16,b'\x00')
-  aes = AES(passphrase)
+  aes = AES(passphrase,Counter(0))
   
   m,n = divmod(len(sText),16)
   if n:
     sText = sText + b'\x00' * (16 - n)  # align to 16 * N
     m += 1
   
-  sEncoded = b''; iFrom = 0
-  for i in range(m):
-    sEncoded += aes.encrypt(sText[iFrom:iFrom+16])
-    iFrom += 16
-  return sEncoded
+  return aes.encrypt(sText)
 
 def _aesDecrypt(sText, passphrase=''):
   m,n = divmod(len(sText),16)
@@ -47,13 +43,9 @@ def _aesDecrypt(sText, passphrase=''):
   if not isinstance(passphrase,bytes):
     passphrase = passphrase.encode('utf-8')
   passphrase = passphrase[:16].ljust(16,b'\x00')
-  aes = AES(passphrase)
+  aes = AES(passphrase,Counter(0))
   
-  sDecoded = b''; iFrom = 0
-  for i in range(m):
-    sDecoded += aes.decrypt(sText[iFrom:iFrom+16])
-    iFrom += 16
-  return sDecoded
+  return aes.decrypt(sText)
 
 def _keyFromPoint(point, compressed):
   key = ( b'\x04' +
