@@ -26,10 +26,8 @@ def _aesEncrypt(sText, passphrase):
   passphrase = passphrase[:16].ljust(16,b'\x00')
   aes = AES(passphrase,Counter(0))
   
-  m,n = divmod(len(sText),16)
-  if n:
-    sText = sText + b'\x00' * (16 - n)  # align to 16 * N
-    m += 1
+  n = len(sText) % 16
+  if n: sText = sText + b'\x00' * (16 - n)  # align to 16 * N
   
   return aes.encrypt(sText)
 
