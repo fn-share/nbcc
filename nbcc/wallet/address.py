@@ -20,18 +20,18 @@ if bytes == str:      # python 2
     return bytes(bytearray(t))
 else: _bytes = bytes  # python 3
 
-def _aesEncrypt(sText, passphrase):
+def _aesEncrypt(sText, passphrase, counter=None):
   if not isinstance(passphrase,bytes):
     passphrase = passphrase.encode('utf-8')
   passphrase = passphrase[:16].ljust(16,b'\x00')
-  aes = AES(passphrase,Counter(0))
+  aes = AES(passphrase,counter or Counter(0))
   
   n = len(sText) % 16
   if n: sText = sText + b'\x00' * (16 - n)  # align to 16 * N
   
   return aes.encrypt(sText)
 
-def _aesDecrypt(sText, passphrase=''):
+def _aesDecrypt(sText, passphrase='', counter=None):
   m,n = divmod(len(sText),16)
   if m == 0 or m >= 16 or n != 0:  # encrypted text should be 16 * N
     raise ValueError('invalid encrypted text')
@@ -41,7 +41,7 @@ def _aesDecrypt(sText, passphrase=''):
   if not isinstance(passphrase,bytes):
     passphrase = passphrase.encode('utf-8')
   passphrase = passphrase[:16].ljust(16,b'\x00')
-  aes = AES(passphrase,Counter(0))
+  aes = AES(passphrase,counter or Counter(0))
   
   return aes.decrypt(sText)
 
